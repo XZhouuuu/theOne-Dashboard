@@ -20,7 +20,24 @@ Speech‑to‑text runs locally via **whisper.cpp** (`whisper-server`, model res
 ```bash
 node server.mjs          # serves the dashboard + APIs on :8765 (binds 0.0.0.0 for the iPad)
 ```
-Always‑on via a user **LaunchAgent** (`com.hlf.theone-dashboard`). Quota data comes from the `claude-dashboard` plugin (`check-usage --json`, Keychain auth). On‑device STT needs `brew install whisper-cpp` + a ggml model and the `com.hlf.whisper` LaunchAgent (`:8771`).
+Always‑on via a user **LaunchAgent** (`com.hlf.theone-dashboard`).
+
+## Setup on a fresh machine
+> This is a **thin client over machine‑local data** — a bare clone shows nothing until the sources below exist. Nothing is "missing from the repo": quota auth is a Keychain secret and session logs are personal, so neither can (or should) live in git. The only real external dependency is one plugin.
+
+**1. Quota (Claude + Codex 5h/weekly).** Provided by the separate **[claude‑dashboard](https://github.com/uppinote20/claude-dashboard)** plugin, which reads *your* login from the macOS Keychain:
+```text
+# in Claude Code:
+/plugin marketplace add uppinote20/claude-dashboard
+/plugin install claude-dashboard
+```
+…then be logged into Claude Code (`claude`) and Codex (`codex`). Without the plugin, quota shows `—` (server returns `{"error":"no-credentials"}`). Quota is per‑account — each person sees their own.
+
+**2. Sessions / active threads.** Read live from `~/.claude/projects/**/*.jsonl` (Claude Code) and `~/.codex/sessions/**/rollout-*.jsonl` (Codex). They appear only after you actually *use* those CLIs, and the panel shows **recently‑active** sessions (last 30 min, top 6) — an active‑threads monitor, not a full history browser (`ACTIVE_WINDOW` / `cap` in `server.mjs`).
+
+**3. NOVA (optional).** Needs `claude` at `~/.local/bin/claude` + `codex` on `PATH` (it spawns them headless). Voice STT is fully local: `brew install whisper-cpp`, drop a ggml model in `~/.cache/whisper/` (e.g. `ggml-small.bin`), run `whisper-server -m … --port 8771` (or load the `com.hlf.whisper` LaunchAgent). Requires `ffmpeg`.
+
+**Paths/env you may want to change** (top of `server.mjs`): `PORT` 8765, `CHECK`/`PLUGIN` (quota source), `PROJ`/`CODEX` (session dirs), `ROBOT_ROOT` (default `$HOME`), `WHISPER_URL` (default `127.0.0.1:8771`).
 
 ## ⚠️ Security
 NOVA runs Claude with `--dangerously-skip-permissions` over your whole home directory, and the server binds `0.0.0.0`. Only run this on a **trusted personal network**. Lock the `/api/robot/*` routes to localhost, or set `ROBOT_ROOT` to a sandbox, if that assumption changes.
