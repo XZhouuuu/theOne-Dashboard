@@ -23,6 +23,8 @@ node server.mjs          # serves the dashboard + APIs on :8765 (binds 0.0.0.0 f
 Always‑on via a user **LaunchAgent** (`com.hlf.theone-dashboard`).
 
 ## Setup on a fresh machine
+> **Easiest: `node setup.mjs`** — a TUI that doctors every dependency and can install/load them (whisper.cpp + model, both LaunchAgents, the Karabiner push‑to‑talk rule) and tells you exactly what's missing.
+
 > This is a **thin client over machine‑local data** — a bare clone shows nothing until the sources below exist. Nothing is "missing from the repo": quota auth is a Keychain secret and session logs are personal, so neither can (or should) live in git. The only real external dependency is one plugin.
 
 **1. Quota (Claude + Codex 5h/weekly).** Provided by the separate **[claude‑dashboard](https://github.com/uppinote20/claude-dashboard)** plugin, which reads *your* login from the macOS Keychain:

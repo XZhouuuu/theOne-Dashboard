@@ -305,6 +305,12 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:6
 .chip[aria-pressed="true"]{ background:var(--accent); color:var(--bg); border-color:var(--ink); box-shadow:2px 2px 0 var(--ink); }
 
 /* ---------- deck ---------- */
+.setup-hint{ display:flex; align-items:center; gap:16px; padding:8px clamp(24px,2.6vw,40px);
+  font-family:var(--fm); font-size:11px; letter-spacing:.04em; color:var(--warn);
+  background:color-mix(in srgb,var(--warn) 12%,transparent); border-bottom:1px var(--bstyle) color-mix(in srgb,var(--warn) 40%,var(--rule)); }
+.setup-hint[hidden]{ display:none; }
+.setup-hint b{ color:var(--ink); } .setup-hint .sh-cmd{ margin-left:auto; color:var(--ink-faint); }
+.setup-hint code{ font-family:var(--fm); color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); padding:1px 6px; border-radius:5px; }
 .deck{ display:grid; grid-template-columns:1.42fr 1fr; min-height:0; }
 
 /* left: two engines stacked */
@@ -471,6 +477,11 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:6
     </div>
   </div>
 </header>
+
+<div class="setup-hint" id="setup-hint" hidden>
+  <span>⚠ No quota data — install the <b>claude-dashboard</b> plugin and log into Claude/Codex.</span>
+  <span class="sh-cmd">guided setup: <code>node setup.mjs</code></span>
+</div>
 
 <main class="deck">
   <section class="engines" id="engines"><!-- injected --></section>
@@ -765,6 +776,10 @@ async function load(){
   if(BUILD&&d.build&&d.build!==BUILD){ location.reload(); return; } BUILD=d.build;
   LAST=d;
   renderEngines(d); renderThreads(d.agents||{}); animate();
+  // graceful hint when quota can't be read (no plugin / not logged in)
+  const noQuota = d.error==="no-credentials" ||
+    ((!d.claude || d.claude.error || d.claude.available===false) && (!d.codex || d.codex.error || d.codex.available===false));
+  const sh=document.getElementById("setup-hint"); if(sh) sh.hidden = !noQuota;
   const s=d.stats||{};
   set("s-sessions", s.totalSessions ?? "—");
   set("s-messages", s.totalMessages!=null? fmt(s.totalMessages):"—");

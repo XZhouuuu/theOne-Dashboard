@@ -14,7 +14,7 @@ import { dirname, join, basename } from "path";
 import { homedir, networkInterfaces, tmpdir } from "os";
 import { createParser, resolveSession, scanSubagents, windowSpend } from "./session-parser.mjs";
 
-const BUILD = "33"; // bump on structural HTML change → client auto-reloads
+const BUILD = "34"; // bump on structural HTML change → client auto-reloads
 const DIR = dirname(fileURLToPath(import.meta.url));
 const HOME = homedir();
 const PLUGIN = join(HOME, ".claude/plugins/claude-dashboard");
