@@ -1,0 +1,12 @@
+{
+  "note": "theOne focus board — drives the dashboard BOARD readout. Edit todos/events here, or let an agent populate it. Incomplete macOS Reminders are merged in automatically when accessible.",
+  "todos": [
+    { "text": "Ship theOne Dashboard v2", "done": false },
+    { "text": "Review terminal-bench run + cost", "done": false },
+    { "text": "Wire calendar source into board", "done": false }
+  ],
+  "events": [
+    { "title": "Team sync", "when": "2026-06-11T15:00" },
+    { "title": "Design review", "when": "2026-06-11T17:30" }
+  ]
+}

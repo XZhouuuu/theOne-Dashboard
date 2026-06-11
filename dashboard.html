@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en" data-theme="dufa">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>theOne Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600&family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   HLF QUOTA HUD · Instrument Cluster, 3 skins (Bold/Print/Term)
+   Left: Claude (top) + Codex (bottom).  Right: agent threads.
+   Click a thread → floating detail window.  Never scrolls.
+   ============================================================ */
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ height:100%; margin:0; overflow:hidden; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+[data-theme="bold"]{
+  --bg:#07070b; --bg2:#100e1a; --bg-elev:#14121f; --bg-deep:#050507;
+  --ink:#f6f2ec; --ink-soft:#bdb7cc; --ink-faint:#7e7894;
+  --rule:#26233a; --rule-soft:rgba(255,255,255,.09);
+  --accent:#ff5a3c; --accent2:#ffb15a; --good:#5fe3a1; --warn:#ffd84d; --noise:.04;
+  --fd:"Fraunces",serif; --fb:"Source Serif 4",serif; --fm:"JetBrains Mono",monospace; --bstyle:solid;
+}
+[data-theme="editorial"]{
+  --bg:#f4eee2; --bg2:#efe7d7; --bg-elev:#ebe3d2; --bg-deep:#e3d9c4;
+  --ink:#141312; --ink-soft:#4a463f; --ink-faint:#6f665a;
+  --rule:#1a1816; --rule-soft:rgba(26,24,22,.13);
+  --accent:#b81c1c; --accent2:#d98a2b; --good:#2f7a55; --warn:#b87814; --noise:.035;
+  --fd:"Fraunces",serif; --fb:"Source Serif 4",serif; --fm:"JetBrains Mono",monospace; --bstyle:solid;
+}
+[data-theme="terminal"]{
+  --bg:#060c08; --bg2:#08140d; --bg-elev:#0a160e; --bg-deep:#04080a;
+  --ink:#b6ffc8; --ink-soft:#57a96d; --ink-faint:#4f9e63;
+  --rule:#1f3a26; --rule-soft:rgba(91,224,163,.20);
+  --accent:#b6ff5b; --accent2:#5be0a3; --good:#b6ff5b; --warn:#ffe85b; --noise:.07;
+  --fd:"VT323","IBM Plex Mono",monospace; --fb:"IBM Plex Mono",monospace; --fm:"IBM Plex Mono",monospace; --bstyle:dashed;
+}
+/* Dufa — E-Class two-tone cabin: macchiato-beige base · yacht-blue upper · open-pore walnut · purple 64-colour ambient.
+   Proportion (authentic): blue = real surface (masthead + thread bay), purple = glowing ambient trim lines, cream = seat base, walnut = wood. */
+/* Dufa — Mercedes yacht-blue two-tone rendered as MATERIALS, not flat fills:
+   lacquered navy dash · macchiato leather · MBUX black glass · chrome hairlines ·
+   open-pore walnut inlays · purple ambient LIGHT (glow + falloff, never a painted border) */
+[data-theme="dufa"]{
+  --bg:#ece6d9; --bg2:#f3efe5; --bg-elev:#f8f4eb; --bg-deep:#ded6c3;
+  --ink:#1f2d3a; --ink-soft:#4e5c6b; --ink-faint:#98927f;
+  --rule:#c9c2ad; --rule-soft:rgba(31,45,58,.13);
+  --accent:#1d4060; --accent2:#5b7d9e;
+  --ambient:#8d7df0; --gold:#d6c29a; --wood:#9a7647;
+  --blue-hi:#27567e; --blue:#16314d; --blue-deep:#0c1f33;
+  --good:#2f7d62; --warn:#a9761f; --noise:.016;
+  --fd:"Fraunces",serif; --fb:"Source Serif 4",serif; --fm:"JetBrains Mono",monospace; --bstyle:solid;
+}
+body{
+  background:radial-gradient(125% 95% at 28% -10%, var(--bg2) 0%, var(--bg) 58%), var(--bg);
+  color:var(--ink); font-family:var(--fb);
+  display:grid; grid-template-rows:auto 1fr auto; border-top:3px solid var(--accent);
+  transition:background-color .5s ease,color .5s ease;
+}
+::selection{ background:var(--accent); color:var(--bg); }
+button{ font:inherit; cursor:pointer; border:none; background:none; color:inherit; padding:0; }
+/* professional numerals — every changing figure is tabular so widths never jitter */
+.dial .pct,.read .rp,.read .rr,.tape .v,.clock-digi,#clock,.thread .sub,.ring-wrap .rv,.m-kv .v,.m-tok .vv,.verdict,.eng-info .nm,.threads .hd{ font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; }
+.defs{ position:absolute; width:0; height:0; }
+body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:60; opacity:var(--noise); mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+/* CRT scanlines (terminal only) */
+[data-theme="terminal"] body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:58;
+  background:repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,30,12,.30) 2px 4px); mix-blend-mode:multiply; }
+/* ============ MAYBACH MATERIALS ============ */
+[data-theme="dufa"] body{
+  background:
+    radial-gradient(58% 42% at 96% -8%, rgba(141,125,240,.15), transparent 60%),
+    radial-gradient(50% 40% at 3% 108%, rgba(141,125,240,.11), transparent 56%),
+    radial-gradient(130% 100% at 32% -12%, var(--bg2) 0%, var(--bg) 62%), var(--bg);
+  border-top:3px solid #0b1c2e; }
+/* masthead = lacquered yacht-blue dash: light rakes the top, falls to near-black; chrome hairline
+   above, and beneath it the purple ambient strip glows out of a dark recess */
+[data-theme="dufa"] .mast{
+  --ink:#f3ead8; --ink-soft:#cfd9e3; --ink-faint:#8fa3b8; --accent:#a99af8;
+  --rule:rgba(255,255,255,.18); --rule-soft:rgba(255,255,255,.10);
+  color:var(--ink); position:relative; z-index:5; border-bottom:1px solid #060f1a;
+  background:
+    radial-gradient(120% 200% at 16% -60%, rgba(173,199,222,.20), transparent 42%),
+    linear-gradient(180deg, var(--blue-hi) 0%, var(--blue) 46%, var(--blue-deep) 100%); }
+[data-theme="dufa"] .mast::before{ content:""; position:absolute; inset:0 0 auto 0; height:1px;
+  background:linear-gradient(90deg, rgba(255,255,255,.06), rgba(236,244,250,.6) 28%, rgba(255,255,255,.14) 52%, rgba(236,244,250,.5) 78%, rgba(255,255,255,.06)); }
+[data-theme="dufa"] .mast::after{ content:""; position:absolute; left:18px; right:18px; bottom:-2px; height:2px; border-radius:2px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #b6aaf7 12%, #8d7df0 50%, #b6aaf7 88%, transparent);
+  box-shadow:0 0 9px 1px rgba(141,125,240,.85), 0 7px 26px 3px rgba(141,125,240,.38); }
+[data-theme="dufa"] .nameplate h1 em{ color:var(--gold); }
+/* the readout island = MBUX black glass: deep panel, top bevel light, diagonal screen sheen */
+[data-theme="dufa"] .verdict{
+  --ink:#f4ecd9; --ink-soft:#c7d3de; --ink-faint:#93a8bc; --accent:#a99af8;
+  color:var(--ink); border:1px solid rgba(255,255,255,.12);
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 20%, transparent 38%),
+    linear-gradient(168deg, rgba(30,46,64,.95), rgba(8,18,30,.98));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13), 0 12px 26px -14px rgba(0,0,0,.7); }
+[data-theme="dufa"] .hp-d{ background:rgba(255,255,255,.28); }
+[data-theme="dufa"] .chip{ border-color:rgba(255,255,255,.24); color:#cfd9e3; background:rgba(255,255,255,.05); }
+[data-theme="dufa"] .chip[aria-pressed="true"]{ background:var(--ambient); border-color:#bcb1f8; color:#0c1424;
+  box-shadow:0 0 14px rgba(141,125,240,.75), inset 0 1px 0 rgba(255,255,255,.45); }
+/* thread bay stays macchiato cream (matching the engines); the only blue note is the
+   purple ambient light strip glowing in its seam */
+[data-theme="dufa"] .threads{ position:relative; }
+[data-theme="dufa"] .threads::before{ content:""; position:absolute; left:-1px; top:0; bottom:0; width:2px; z-index:1;
+  background:linear-gradient(180deg, transparent, #a99af8 10%, #8d7df0 90%, transparent);
+  box-shadow:0 0 10px 1px rgba(141,125,240,.65), 0 0 26px 4px rgba(141,125,240,.22); }
+/* the engine divider stays a quiet hairline — wood lives only in the footer console */
+[data-theme="dufa"] .lp{ background:var(--ambient); box-shadow:0 0 9px var(--ambient); }
+/* amber warning lamps (accent is navy here, so warn must speak for itself) */
+[data-theme="dufa"] .dial .pct.warn,[data-theme="dufa"] .read .rp.warn{ color:#b3621c; }
+/* footer = open-pore walnut console: grain layers, chrome top hairline, ambient under-glow */
+[data-theme="dufa"] .tape{
+  --ink:#f0e6d2; --ink-soft:#dacdb5; --ink-faint:#b8a183;
+  color:var(--ink); border-top:1px solid rgba(244,248,251,.4);
+  background:
+    repeating-linear-gradient(88deg, rgba(0,0,0,.12) 0 2px, transparent 2px 6px, rgba(255,255,255,.03) 6px 8px, transparent 8px 14px),
+    repeating-linear-gradient(92deg, rgba(46,30,14,.22) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, #6b5236 0%, #543d24 55%, #3e2c16 100%);
+  box-shadow:0 -7px 24px -12px rgba(141,125,240,.5), inset 0 1px 0 rgba(255,255,255,.08); }
+
+/* header readout "island" — Runway / Fleet / Next-Free / Board · tap to cycle */
+.hstat{ cursor:pointer; gap:16px; padding:7px 18px; transition:border-color .2s,background-color .2s; }
+.hstat:hover{ border-color:var(--accent); }
+.hstat-lab{ font-family:var(--fm); font-size:8.5px; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:var(--accent); flex-shrink:0; }
+.hstat-body{ display:flex; align-items:baseline; gap:14px; white-space:nowrap; }
+.hp{ display:inline-flex; align-items:baseline; gap:6px; }
+.hp-v{ font-family:var(--fd); font-weight:800; font-size:18px; line-height:1; letter-spacing:-.01em; color:var(--ink); }
+[data-theme="terminal"] .hp-v{ font-weight:400; font-family:var(--fm); font-size:15px; }
+.hp-v .hp-u{ font-size:.6em; font-weight:600; color:var(--ink-soft); margin-left:1px; }
+.hp-c{ font-family:var(--fm); font-size:8.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); }
+.hp-name{ font-family:var(--fd); font-weight:600; font-size:15px; letter-spacing:-.01em; color:var(--ink); }
+[data-theme="terminal"] .hp-name{ font-weight:400; font-family:var(--fm); font-size:13px; }
+.hp-d{ width:3px; height:3px; border-radius:50%; background:var(--rule); align-self:center; flex-shrink:0; }
+[data-theme="terminal"] .hp-d{ border-radius:0; }
+.hp-tag{ font-family:var(--fm); font-size:8.5px; letter-spacing:.1em; text-transform:uppercase; padding:3px 9px; border-radius:999px; }
+.hp-tag.ok{ color:var(--good); background:color-mix(in srgb,var(--good) 14%,transparent); }
+.hp-tag.warn{ color:var(--accent); background:color-mix(in srgb,var(--accent) 15%,transparent); }
+[data-theme="terminal"] .hp-tag{ border-radius:0; }
+.hp-todo{ font-family:var(--fb); font-size:14px; color:var(--ink-soft); max-width:230px; overflow:hidden; text-overflow:ellipsis; }
+.hp-todo.ev{ color:var(--ink); } .hp-todo b{ font-family:var(--fm); font-size:12px; color:var(--accent); }
+[data-theme="terminal"] .hp-todo{ font-family:var(--fm); font-size:12px; }
+
+/* ---------- masthead ---------- */
+.mast{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:26px; padding:14px clamp(24px,2.6vw,40px) 13px; border-bottom:1px var(--bstyle) var(--rule); }
+.nameplate .kick{ font-family:var(--fm); font-size:10px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+.nameplate h1{ margin:0; font-family:var(--fd); font-weight:800; font-size:clamp(26px,3vw,38px); line-height:.9; letter-spacing:-.03em; font-variation-settings:"opsz" 144; }
+.nameplate h1 em{ font-style:italic; font-weight:500; color:var(--accent); }
+[data-theme="terminal"] .nameplate h1{ font-weight:400; letter-spacing:.02em; }
+[data-theme="terminal"] .nameplate h1 em{ font-style:normal; }
+[data-theme="terminal"] .nameplate h1::after{ content:"_"; color:var(--accent); animation:blink 1.1s steps(1) infinite; }
+@keyframes blink{ 50%{ opacity:0; } }
+.nameplate h1 .w{ display:inline-block; transform:translateY(14px); animation:settle .9s cubic-bezier(.2,.7,.2,1) both; }
+.nameplate h1 .w:nth-child(2){ animation-delay:.1s; } .nameplate h1 .w:nth-child(3){ animation-delay:.2s; }
+@keyframes settle{ to{ transform:translateY(0); } }
+.verdict{ justify-self:center; display:flex; align-items:center; gap:14px; padding:9px 20px; border:1px var(--bstyle) var(--rule); border-radius:999px; background:color-mix(in srgb,var(--bg-elev) 55%,transparent); }
+[data-theme="terminal"] .verdict{ border-radius:0; }
+.verdict .lab{ font-family:var(--fm); font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-faint); }
+.verdict .route{ font-family:var(--fd); font-weight:800; font-size:clamp(18px,1.9vw,24px); letter-spacing:-.01em; }
+[data-theme="terminal"] .verdict .route{ font-weight:400; }
+.verdict .route .arr{ color:var(--accent); }
+.verdict .why{ font-family:var(--fm); font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); }
+.right{ display:flex; flex-direction:column; align-items:flex-end; gap:9px; }
+.clock{ display:flex; align-items:center; gap:13px; font-family:var(--fm); font-size:13px; letter-spacing:.16em; color:var(--ink); }
+/* ---- haute-horlogerie watch (guilloché dial · applied chapter ring · blued hands) ----
+   palette set per theme so the case suits each cabin; defaults below are silver-on-anthracite */
+:root{ --w-case1:#f4f6f8; --w-case2:#9aa1ab; --w-case3:#cfd4db; --w-case-edge:#5b616b;
+  --w-dial-hi:#3a4150; --w-dial:#222732; --w-dial-lo:#0d1016; --w-guil:rgba(255,255,255,.05);
+  --w-chapter:rgba(255,255,255,.22); --w-ix:#e7c99a; --w-min:rgba(255,255,255,.34);
+  --w-hand-hi:#fbf3df; --w-hand:#d9c089; --w-sec:#7aa7ff; --w-cap:#e9d6a6; --w-sig:rgba(231,201,154,.7); }
+.watch{ position:relative; width:54px; height:54px; flex-shrink:0; border-radius:50%; padding:3px;
+  /* fluted/knurled chrome bezel via fine conic banding + polished rim */
+  background:
+    repeating-conic-gradient(from -90deg, var(--w-case1) 0 1.6deg, var(--w-case-edge) 1.6deg 2.0deg, var(--w-case3) 2.0deg 3.6deg);
+  box-shadow:0 0 0 1px var(--w-case-edge), inset 0 0 4px rgba(255,255,255,.65), inset 0 0 0 3px rgba(0,0,0,.18),
+    0 5px 14px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.35); }
+.watch::before{ content:""; position:absolute; inset:3px; border-radius:50%; pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45), inset 0 1px 2px rgba(255,255,255,.35); }
+.watch::after{ content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none; /* crystal glare */
+  background:linear-gradient(135deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.05) 22%, transparent 42%); mix-blend-mode:screen; }
+.watch-face{ width:100%; height:100%; display:block; border-radius:50%;
+  box-shadow:inset 0 0 8px rgba(0,0,0,.8); filter:drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.w-dial{ filter:drop-shadow(inset 0 0 6px #000); }
+.w-guil line{ stroke:var(--w-guil); stroke-width:.4; }
+.w-chapter{ fill:none; stroke:var(--w-chapter); stroke-width:.6; }
+.w-tk{ stroke:var(--w-min); stroke-width:.5; }
+.w-ix{ stroke:var(--w-ix); stroke-width:1.7; stroke-linecap:round; filter:drop-shadow(0 .3px .4px rgba(0,0,0,.6)); }
+.w-h{ stroke:url(#w-hand); stroke-width:3; stroke-linecap:round; filter:drop-shadow(0 .4px .6px rgba(0,0,0,.6)); }
+.w-m{ stroke:url(#w-hand); stroke-width:2; stroke-linecap:round; filter:drop-shadow(0 .4px .6px rgba(0,0,0,.6)); }
+.w-s{ stroke:var(--w-sec); stroke-width:.8; stroke-linecap:round; }
+.w-cap{ fill:var(--w-cap); } .w-cap2{ fill:#1a140a; }
+.w-sig{ fill:var(--w-sig); font-family:var(--fd); font-size:6.4px; font-style:italic; text-anchor:middle; letter-spacing:.2px; }
+.w-swiss{ fill:var(--w-min); font-family:var(--fm); font-size:3.2px; text-anchor:middle; letter-spacing:.6px; }
+/* per-theme watch dressing */
+[data-theme="editorial"]{ --w-dial-hi:#fbf7ef; --w-dial:#efe7d6; --w-dial-lo:#d8ccb3; --w-guil:rgba(120,95,55,.07); --w-chapter:rgba(60,45,25,.3); --w-ix:#8a6a32; --w-min:rgba(60,45,25,.45); --w-hand:#6b5226; --w-hand-hi:#a78a4d; --w-sec:#b81c1c; --w-cap:#8a6a32; --w-sig:rgba(120,90,40,.6); --w-case1:#f6f2e8; --w-case2:#b6a888; --w-case3:#e3d9c2; --w-case-edge:#8a7c5e; }
+[data-theme="terminal"]{ --w-dial-hi:#0c2014; --w-dial:#08160d; --w-dial-lo:#040a06; --w-guil:rgba(91,224,163,.10); --w-chapter:rgba(91,224,163,.3); --w-ix:#5be0a3; --w-min:rgba(91,224,163,.4); --w-hand:#b6ff5b; --w-hand-hi:#dfffb0; --w-sec:#5be0a3; --w-cap:#b6ff5b; --w-sig:rgba(91,224,163,.6); --w-case1:#1f3a26; --w-case2:#0f2417; --w-case3:#2a4a32; --w-case-edge:#0a160e; }
+[data-theme="dufa"]{ --w-dial-hi:#e8edf3; --w-dial:#ccd6e0; --w-dial-lo:#9fb0c2; --w-guil:rgba(20,40,64,.10); --w-chapter:rgba(20,40,64,.34); --w-ix:#1d4060; --w-min:rgba(20,40,64,.5); --w-hand:#16314d; --w-hand-hi:#3a6088; --w-sec:#8d7df0; --w-cap:#1d4060; --w-sig:rgba(29,64,96,.72); --w-case1:#fbfdff; --w-case2:#b9c4d0; --w-case3:#e6edf4; --w-case-edge:#6d7d8e; }
+.clock-digi{ display:inline-flex; align-items:center; white-space:nowrap; }
+.lp{ display:inline-block; width:7px; height:7px; border-radius:999px; background:var(--good); margin-right:6px; vertical-align:1px; animation:pulse 2.4s ease-out infinite; }
+
+/* ============ NOVA robot — NEV-style companion (NOMI lineage) ============ */
+.nova{ justify-self:center; display:flex; align-items:center; gap:11px; padding:7px 16px 7px 9px; border-radius:999px;
+  background:linear-gradient(168deg, rgba(34,40,54,.9), rgba(10,16,26,.96)); border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 10px 26px -14px rgba(0,0,0,.7); cursor:pointer; transition:transform .25s cubic-bezier(.2,.8,.3,1), box-shadow .25s; }
+.nova:hover{ transform:translateY(-1px); box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 14px 30px -14px rgba(0,0,0,.75), 0 0 22px -6px var(--ambient,#7c6fd2); }
+.nova:active{ transform:translateY(0) scale(.99); }
+/* the face = a small black-glass screen with two living eyes */
+.nova-screen{ position:relative; width:46px; height:30px; border-radius:11px; overflow:hidden; flex-shrink:0;
+  background:radial-gradient(120% 140% at 50% 18%, #1a2740 0%, #070b14 70%);
+  box-shadow:inset 0 0 0 1px rgba(120,140,180,.22), inset 0 6px 12px rgba(0,0,0,.6), inset 0 -2px 6px rgba(70,110,180,.18); }
+.nova-screen::after{ content:""; position:absolute; inset:0; pointer-events:none; border-radius:11px;
+  background:linear-gradient(150deg, rgba(255,255,255,.16), transparent 40%); }
+.nova-eyes{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:8px; }
+.nova-eye{ width:8px; height:15px; border-radius:5px; background:linear-gradient(180deg, #d6ecff, #5bc7ff);
+  box-shadow:0 0 8px 1px rgba(110,200,255,.85), 0 0 16px 3px rgba(110,200,255,.4); transform-origin:center;
+  animation:novaBlink 5.4s infinite, novaBreathe 4s ease-in-out infinite; }
+.nova-eye:nth-child(2){ animation-delay:.04s,0s; }
+@keyframes novaBlink{ 0%,90%,100%{ transform:scaleY(1); } 94%{ transform:scaleY(.12); } }
+@keyframes novaBreathe{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.22); } }
+/* a faint scan sweep across the screen */
+.nova-scan{ position:absolute; inset:0; pointer-events:none; opacity:.5;
+  background:linear-gradient(100deg, transparent 40%, rgba(150,210,255,.16) 50%, transparent 60%); background-size:260% 100%;
+  animation:novaScan 7s ease-in-out infinite; }
+@keyframes novaScan{ 0%,70%{ background-position:130% 0; } 85%{ background-position:-30% 0; } 100%{ background-position:-30% 0; } }
+.nova-name{ font-family:var(--fm); font-size:10px; font-weight:600; letter-spacing:.26em; color:#cfe0f2; }
+/* states */
+.nova.listen .nova-eye{ width:11px; height:11px; border-radius:50%; animation:novaListen 1s ease-in-out infinite; }
+@keyframes novaListen{ 0%,100%{ transform:scale(1); box-shadow:0 0 8px 1px rgba(110,200,255,.9); } 50%{ transform:scale(1.28); box-shadow:0 0 16px 4px rgba(110,200,255,.7); } }
+.nova.think .nova-eye{ height:4px; border-radius:3px; background:linear-gradient(180deg,#c9b6ff,#8d7df0); box-shadow:0 0 9px 2px rgba(141,125,240,.8); animation:novaThink 1.1s ease-in-out infinite; }
+@keyframes novaThink{ 0%,100%{ transform:translateX(-3px); } 50%{ transform:translateX(3px); } }
+.nova.talk .nova-eye{ animation:novaTalk .42s ease-in-out infinite; }
+@keyframes novaTalk{ 0%,100%{ transform:scaleY(1);} 50%{ transform:scaleY(.6) translateY(-1px);} }
+.nova.busy .nova-name::after{ content:""; }
+
+/* ============ NOVA floating window ============ */
+.novawin{ position:fixed; inset:0; margin:auto; width:404px; max-width:92vw; height:560px; max-height:82vh; z-index:300;
+  display:flex; flex-direction:column; border-radius:20px; overflow:hidden; color:#eaf0f7;
+  background:linear-gradient(168deg, rgba(26,34,50,.93), rgba(9,14,24,.97));
+  -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%);
+  border:1px solid rgba(150,170,210,.18);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset, 0 30px 80px -30px rgba(0,0,0,.8), 0 0 40px -16px var(--ambient,#7c6fd2);
+  animation:nwIn .34s cubic-bezier(.2,.8,.3,1); }
+@keyframes nwIn{ from{ opacity:0; transform:translateY(18px) scale(.97); } }
+.novawin[hidden]{ display:none; }
+.nw-head{ display:flex; align-items:center; gap:10px; padding:12px 12px 12px 15px; cursor:grab; user-select:none;
+  border-bottom:1px solid rgba(150,170,210,.14); background:linear-gradient(180deg, rgba(255,255,255,.05), transparent); }
+.nw-head:active{ cursor:grabbing; }
+.nw-mini{ display:flex; gap:5px; }
+.nw-mini i{ width:5px; height:11px; border-radius:3px; background:linear-gradient(180deg,#d6ecff,#5bc7ff); box-shadow:0 0 7px rgba(110,200,255,.8); animation:novaBlink 5s infinite; }
+.novawin.think .nw-mini i{ height:3px; background:#8d7df0; box-shadow:0 0 7px rgba(141,125,240,.8); }
+.novawin.talk .nw-mini i{ animation:novaTalk .4s ease-in-out infinite; }
+.nw-id{ display:flex; flex-direction:column; line-height:1.15; }
+.nw-id b{ font-family:var(--fm); font-size:11px; letter-spacing:.22em; }
+.nw-state{ font-family:var(--fm); font-size:8.5px; letter-spacing:.12em; text-transform:uppercase; color:#8ea6c0; }
+.nw-eng{ margin-left:auto; font-family:var(--fm); font-size:8.5px; letter-spacing:.14em; color:#bcb1f8; border:1px solid rgba(141,125,240,.4); padding:3px 8px; border-radius:999px; cursor:pointer; }
+.nw-x{ font-family:var(--fm); font-size:14px; color:#7d93ab; width:26px; height:26px; }
+.nw-x:hover{ color:#fff; }
+.nw-stream{ flex:1; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; font-family:var(--fb); }
+.nw-stream::-webkit-scrollbar{ width:6px; } .nw-stream::-webkit-scrollbar-thumb{ background:rgba(150,170,210,.2); border-radius:3px; }
+.nw-msg{ max-width:86%; font-size:14px; line-height:1.5; padding:9px 13px; border-radius:14px; animation:nwMsg .3s ease both; }
+@keyframes nwMsg{ from{ opacity:0; transform:translateY(6px); } }
+.nw-msg.you{ align-self:flex-end; background:linear-gradient(160deg,#2f6df0,#2256c8); color:#fff; border-bottom-right-radius:5px; }
+.nw-msg.nova{ align-self:flex-start; background:rgba(255,255,255,.07); border:1px solid rgba(150,170,210,.14); border-bottom-left-radius:5px; color:#eaf0f7; }
+.nw-msg.nova .mdh{ font-weight:700; font-size:14.5px; margin:2px 0 3px; color:#fff; }
+.nw-msg.nova strong{ color:#fff; font-weight:700; } .nw-msg.nova em{ font-style:italic; }
+.nw-msg.nova code{ font-family:var(--fm); font-size:12px; background:rgba(10,16,28,.55); border:1px solid rgba(150,170,210,.16); padding:1px 5px; border-radius:5px; }
+.nw-msg.nova pre{ margin:6px 0; background:rgba(8,12,22,.7); border:1px solid rgba(150,170,210,.16); border-radius:9px; padding:9px 11px; overflow-x:auto; }
+.nw-msg.nova pre code{ background:none; border:none; padding:0; font-size:11.5px; line-height:1.5; color:#d7e2ee; white-space:pre; }
+.nw-msg.nova ul,.nw-msg.nova ol{ margin:4px 0; padding-left:20px; } .nw-msg.nova li{ margin:2px 0; }
+.nw-msg.nova a{ color:#7fb2ff; text-decoration:underline; }
+.nw-think{ align-self:flex-start; font-family:var(--fm); font-size:11px; color:#9d8ef0; font-style:normal; display:flex; gap:7px; align-items:center; max-width:90%; }
+.nw-think .dots i{ display:inline-block; width:4px; height:4px; border-radius:50%; background:#9d8ef0; margin:0 1px; animation:nwDot 1.2s infinite; }
+.nw-think .dots i:nth-child(2){ animation-delay:.15s; } .nw-think .dots i:nth-child(3){ animation-delay:.3s; }
+/* frozen reasoning — no animation, kept as a quiet, readable "thought" */
+.nw-think.done{ align-items:flex-start; color:#6f7d92; }
+.nw-think.done .ic{ color:#8a7be8; flex-shrink:0; line-height:1.5; }
+.nw-think.done .tx{ font-size:10.5px; line-height:1.5; white-space:pre-wrap; opacity:.92;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; }
+.nw-think.done.open .tx{ -webkit-line-clamp:unset; }
+@keyframes nwDot{ 0%,100%{ opacity:.3; transform:translateY(0); } 50%{ opacity:1; transform:translateY(-2px); } }
+.nw-act{ align-self:flex-start; display:flex; align-items:center; gap:8px; max-width:92%; font-family:var(--fm); font-size:11px;
+  color:#bcd0e6; background:rgba(120,150,200,.09); border:1px solid rgba(150,170,210,.14); border-radius:10px; padding:7px 11px; }
+.nw-act .v{ color:#7fb2ff; text-transform:uppercase; letter-spacing:.08em; font-size:9px; }
+.nw-act .w{ color:#dbe6f2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nw-act.ok::after{ content:"✓"; margin-left:auto; color:#5fe3a1; } .nw-act.err::after{ content:"✕"; margin-left:auto; color:#ff7a5a; }
+.nw-cost{ align-self:center; font-family:var(--fm); font-size:9px; letter-spacing:.1em; color:#6f859c; }
+.nw-input{ display:flex; align-items:center; gap:8px; padding:11px; border-top:1px solid rgba(150,170,210,.14); background:rgba(255,255,255,.03); }
+.nw-mic{ width:38px; height:38px; flex-shrink:0; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#bcd0e6;
+  background:rgba(255,255,255,.06); border:1px solid rgba(150,170,210,.2); transition:.2s; }
+.nw-mic:hover{ color:#fff; } .nw-mic.on{ color:#fff; background:var(--ambient,#7c6fd2); border-color:#bcb1f8; box-shadow:0 0 16px rgba(141,125,240,.7); animation:pulse 1.6s infinite; }
+.nw-text{ flex:1; height:38px; padding:0 14px; border-radius:999px; font-family:var(--fb); font-size:14px; color:#eaf0f7;
+  background:rgba(255,255,255,.06); border:1px solid rgba(150,170,210,.2); outline:none; }
+.nw-text::placeholder{ color:#7d93ab; } .nw-text:focus{ border-color:#5bc7ff; }
+.nw-send{ width:38px; height:38px; flex-shrink:0; border-radius:50%; font-size:16px; color:#fff; background:linear-gradient(160deg,#2f6df0,#2256c8); }
+.nw-send:hover{ filter:brightness(1.12); } .nw-send:disabled{ opacity:.4; }
+@media(max-width:560px){ .novawin{ inset:auto 0 0 0; margin:0; width:100%; max-width:100%; height:74vh; border-radius:18px 18px 0 0; } }
+[data-theme="terminal"] .lp{ border-radius:0; }
+@keyframes pulse{ 0%{ box-shadow:0 0 0 0 color-mix(in srgb,var(--good) 60%,transparent);} 70%{ box-shadow:0 0 0 7px transparent;} 100%{ box-shadow:0 0 0 0 transparent;} }
+.switch{ display:flex; gap:7px; }
+.chip{ font-family:var(--fm); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; padding:6px 12px; border:1px var(--bstyle) var(--rule); border-radius:999px; color:var(--ink-soft); transition:.2s; }
+[data-theme="terminal"] .chip{ border-radius:0; }
+.chip[aria-pressed="true"]{ background:var(--accent); color:var(--bg); border-color:var(--ink); box-shadow:2px 2px 0 var(--ink); }
+
+/* ---------- deck ---------- */
+.deck{ display:grid; grid-template-columns:1.42fr 1fr; min-height:0; }
+
+/* left: two engines stacked */
+.engines{ display:flex; flex-direction:column; min-height:0; }
+.engine{ flex:1; display:grid; grid-template-columns:auto auto 1fr; align-items:center; gap:clamp(10px,1.4vw,24px);
+  padding:clamp(12px,2vh,26px) clamp(20px,2.4vw,38px); min-height:0; }
+.engine + .engine{ border-top:1px var(--bstyle) var(--rule); }
+
+.dial{ position:relative; flex-shrink:0; }
+.dial .gsvg{ display:block; }
+.g-track{ fill:none; stroke:var(--rule-soft); }
+.g-ticks{ fill:none; stroke:var(--rule-soft); stroke-dasharray:1.2 9; opacity:.7; }
+.g-val{ fill:none; stroke-linecap:round; transition:stroke-dashoffset 1.5s cubic-bezier(.2,.7,.2,1);
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 55%,transparent)); }
+[data-theme="terminal"] .g-val{ stroke-linecap:butt; }
+.dial .ctr{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.dial .pct{ font-family:var(--fd); font-weight:900; line-height:.8; letter-spacing:-.045em; font-variation-settings:"opsz" 144; }
+[data-theme="terminal"] .dial .pct{ font-weight:400; letter-spacing:0; }
+.dial .pct .u{ font-weight:700; color:var(--ink-soft); letter-spacing:0; }
+.dial .pct.warn{ color:var(--accent); }
+.dial.big .pct{ font-size:clamp(44px,4.6vw,62px); } .dial.big .pct .u{ font-size:.34em; }
+.dial.med .pct{ font-size:clamp(26px,3vw,38px); } .dial.med .pct .u{ font-size:.34em; }
+.dial .wl{ font-family:var(--fm); font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-faint); margin-top:5px; }
+
+.eng-info{ min-width:0; }
+.eng-info .nm{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.eng-info .nm h2{ margin:0; font-family:var(--fd); font-weight:800; font-size:clamp(28px,3.2vw,46px); line-height:.88; letter-spacing:-.03em; font-variation-settings:"opsz" 144; }
+[data-theme="terminal"] .eng-info .nm h2{ font-weight:400; letter-spacing:.02em; }
+.eng-info .nm .plan{ font-family:var(--fm); font-size:9px; letter-spacing:.14em; text-transform:uppercase; padding:4px 9px; border:1px var(--bstyle) var(--accent); color:var(--accent); }
+.eng-info .prov{ font-family:var(--fm); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin-top:9px; }
+.read{ margin-top:15px; display:grid; grid-template-columns:auto auto 1fr; gap:7px 12px; align-items:baseline; max-width:260px; }
+.read .rk{ font-family:var(--fm); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); }
+.read .rp{ font-family:var(--fd); font-weight:800; font-size:18px; letter-spacing:-.02em; color:var(--ink); font-variation-settings:"opsz" 144; }
+[data-theme="terminal"] .read .rp{ font-weight:400; }
+.read .rp.warn{ color:var(--accent); }
+.read .rr{ justify-self:end; font-family:var(--fm); font-size:10.5px; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+.read .rr b{ color:var(--ink-soft); font-weight:500; }
+
+/* right: agent threads */
+.threads{ border-left:1px var(--bstyle) var(--rule); display:flex; flex-direction:column; min-height:0; padding:clamp(12px,1.8vh,18px) 0 0; }
+.threads .hd{ display:flex; align-items:center; gap:11px; padding:0 clamp(18px,2vw,28px) 12px;
+  font-family:var(--fm); font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-faint); border-bottom:1px var(--bstyle) var(--rule); }
+.threads .hd .n{ color:var(--accent); } .threads .hd .ln{ flex:1; height:0; }
+.threads .hd .live{ color:var(--good); }
+.tlist{ flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+.thread{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:13px; row-gap:3px;
+  width:100%; text-align:left; padding:13px clamp(18px,2vw,28px); border-bottom:1px var(--bstyle) var(--rule-soft);
+  transition:background-color .18s ease; }
+.thread:hover{ background:color-mix(in srgb,var(--accent) 8%,transparent); }
+.thread:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.ring-wrap{ grid-row:1/3; position:relative; flex-shrink:0; }
+.ring-tr{ fill:none; stroke:var(--rule-soft); } .ring-v{ fill:none; stroke:var(--ink-soft); stroke-linecap:round; transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1); }
+[data-theme="terminal"] .ring-v{ stroke-linecap:butt; }
+.ring-v.warn{ stroke:var(--accent); }
+.ring-wrap .rv{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--fm); font-size:9.5px; font-weight:600; color:var(--ink); }
+.thread .nm{ font-family:var(--fd); font-weight:600; font-size:clamp(15px,1.4vw,19px); letter-spacing:-.01em; line-height:1.05; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-theme="terminal"] .thread .nm{ font-weight:400; letter-spacing:.01em; }
+.thread .nm .cli{ font-family:var(--fm); font-weight:600; font-size:8px; letter-spacing:.12em; text-transform:uppercase; padding:2px 6px; border:1px var(--bstyle) var(--rule); color:var(--ink-faint); margin-right:8px; vertical-align:2px; }
+.thread.cli-claude .nm .cli{ color:var(--accent); border-color:color-mix(in srgb,var(--accent) 45%,var(--rule)); }
+.thread .sub{ grid-column:2; font-family:var(--fm); font-size:9.5px; letter-spacing:.02em; color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.thread .meta{ grid-row:1/3; text-align:right; white-space:nowrap; display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+.thread .dot{ display:inline-block; width:7px; height:7px; border-radius:999px; margin-right:6px; vertical-align:0; }
+[data-theme="terminal"] .thread .dot{ border-radius:0; }
+.thread.s-live .dot{ background:var(--good); animation:pulse 2.4s ease-out infinite; } .thread.s-active .dot{ background:var(--ink-soft); } .thread.s-idle .dot{ background:var(--ink-faint); }
+.thread .badge{ font-family:var(--fm); font-size:8.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); }
+.thread.s-live .badge{ color:var(--good); } .thread.s-active .badge{ color:var(--ink-soft); }
+.thread .ago{ font-family:var(--fm); font-size:9px; color:var(--ink-faint); }
+.thread .chev{ font-family:var(--fm); color:var(--ink-faint); font-size:13px; }
+.tlist-empty{ flex:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:var(--fd); font-style:italic; color:var(--ink-faint); font-size:16px; }
+[data-theme="terminal"] .tlist-empty{ font-style:normal; }
+.tfoot{ padding:11px clamp(18px,2vw,28px); border-top:1px var(--bstyle) var(--rule); font-family:var(--fm); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); display:flex; justify-content:space-between; }
+.tfoot b{ color:var(--ink-soft); }
+
+/* ---------- tape ---------- */
+.tape{ display:grid; grid-template-columns:repeat(4,1fr) auto; align-items:center; gap:clamp(14px,2.4vw,40px); padding:11px clamp(24px,2.6vw,40px); border-top:1px var(--bstyle) var(--rule); }
+.tape .k{ font-family:var(--fm); font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-faint); }
+.tape .v{ font-family:var(--fd); font-weight:800; font-size:clamp(20px,2.1vw,27px); line-height:1; letter-spacing:-.02em; margin-top:4px; font-variation-settings:"opsz" 144; }
+[data-theme="terminal"] .tape .v{ font-weight:400; }
+.tape .v small{ font-size:.5em; font-weight:600; color:var(--ink-soft); letter-spacing:0; margin-left:3px; }
+.tape .sync{ justify-self:end; text-align:right; font-family:var(--fm); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); }
+.tape .sync b{ color:var(--ink-soft); }
+
+/* ---------- floating detail window ---------- */
+.modal[hidden]{ display:none; }
+.modal{ position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; }
+.modal-bg{ position:absolute; inset:0; background:color-mix(in srgb,var(--bg) 72%,transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); animation:fade .2s ease; }
+@keyframes fade{ from{ opacity:0; } }
+.modal-card{ position:relative; width:min(520px,90vw); max-height:84vh; overflow:auto; background:var(--bg-elev); border:1px solid var(--ink);
+  box-shadow:14px 16px 0 var(--accent); padding:clamp(22px,2.4vw,32px); animation:pop .26s cubic-bezier(.2,.8,.3,1); }
+[data-theme="terminal"] .modal-card{ border-style:dashed; box-shadow:0 0 0 1px var(--accent), 0 0 22px color-mix(in srgb,var(--accent) 30%,transparent); }
+@keyframes pop{ from{ transform:translate(6px,8px) scale(.98); opacity:0; } }
+.modal-x{ position:absolute; top:14px; right:16px; font-family:var(--fm); font-size:18px; color:var(--ink-faint); line-height:1; }
+.modal-x:hover{ color:var(--accent); }
+.m-head{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding-right:30px; }
+.m-head .cli{ font-family:var(--fm); font-size:9px; letter-spacing:.14em; text-transform:uppercase; padding:3px 8px; border:1px solid var(--rule); color:var(--ink-faint); }
+.m-head.cli-claude .cli{ color:var(--accent); border-color:var(--accent); }
+.m-head h3{ margin:0; font-family:var(--fd); font-weight:800; font-size:clamp(24px,2.6vw,32px); letter-spacing:-.02em; line-height:.95; font-variation-settings:"opsz" 144; }
+[data-theme="terminal"] .m-head h3{ font-weight:400; }
+.m-head .st{ font-family:var(--fm); font-size:9px; letter-spacing:.14em; text-transform:uppercase; padding:3px 9px; border:1px solid currentColor; margin-left:auto; }
+.m-head .st.s-live{ color:var(--good); } .m-head .st.s-active{ color:var(--ink-soft); } .m-head .st.s-idle{ color:var(--ink-faint); }
+.m-path{ font-family:var(--fm); font-size:11px; letter-spacing:.02em; color:var(--ink-soft); margin:14px 0 4px; word-break:break-all; }
+.m-body{ display:grid; grid-template-columns:auto 1fr; gap:24px; margin-top:18px; align-items:start; }
+.m-ringbox{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+.m-ringbox .rl{ font-family:var(--fm); font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint); }
+.m-kv{ display:grid; grid-template-columns:auto 1fr; gap:9px 16px; font-family:var(--fm); font-size:11px; align-items:baseline; }
+.m-kv .k{ letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); white-space:nowrap; }
+.m-kv .v{ color:var(--ink); text-align:right; word-break:break-word; }
+.m-tok{ margin-top:20px; border-top:1px var(--bstyle) var(--rule); padding-top:16px; }
+.m-tok .tt{ font-family:var(--fm); font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:11px; }
+.m-tok .trow{ display:grid; grid-template-columns:90px 1fr auto; align-items:center; gap:11px; margin-bottom:8px; font-family:var(--fm); font-size:10px; color:var(--ink-soft); }
+.m-tok .trow .bar{ height:6px; background:var(--bg-deep); border:1px solid var(--rule-soft); position:relative; overflow:hidden; }
+.m-tok .trow .bar i{ position:absolute; inset:0 auto 0 0; background:var(--accent2); }
+.m-tok .trow .vv{ color:var(--ink); white-space:nowrap; }
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+  <linearGradient id="grad-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
+  <linearGradient id="grad-ink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--ink-soft)"/><stop offset="1" stop-color="var(--ink)"/></linearGradient>
+</defs></svg>
+
+<header class="mast">
+  <div class="nameplate">
+    <h1><span class="w">theOne</span> <span class="w"><em>Dashboard</em></span></h1>
+  </div>
+  <!-- NOVA — the companion robot. Tap to wake · hold to talk · drives Claude Code / Codex -->
+  <button class="nova" id="nova" title="Tap NOVA to talk · hold to speak" aria-label="NOVA assistant">
+    <span class="nova-screen">
+      <span class="nova-scan"></span>
+      <span class="nova-eyes"><i class="nova-eye"></i><i class="nova-eye"></i></span>
+    </span>
+    <span class="nova-name">NOVA</span>
+  </button>
+  <div class="right">
+    <div class="clock">
+      <div class="watch" aria-hidden="true">
+        <svg class="watch-face" viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="w-dial" cx="42%" cy="36%" r="72%">
+              <stop offset="0" stop-color="var(--w-dial-hi)"/><stop offset=".62" stop-color="var(--w-dial)"/><stop offset="1" stop-color="var(--w-dial-lo)"/>
+            </radialGradient>
+            <linearGradient id="w-hand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--w-hand-hi)"/><stop offset="1" stop-color="var(--w-hand)"/></linearGradient>
+            <linearGradient id="w-sec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--w-sec)"/><stop offset="1" stop-color="var(--w-sec)"/></linearGradient>
+          </defs>
+          <circle class="w-dial" cx="50" cy="50" r="45" fill="url(#w-dial)"/>
+          <g id="w-guilloche"></g>
+          <circle class="w-chapter" cx="50" cy="50" r="41.5"/>
+          <g id="w-marks"></g>
+          <text class="w-sig" x="50" y="34">theOne</text>
+          <text class="w-swiss" x="50" y="70">AUTOMATIQUE</text>
+          <line id="w-h" class="w-h" x1="50" y1="54" x2="50" y2="30"/>
+          <line id="w-m" class="w-m" x1="50" y1="55" x2="50" y2="20"/>
+          <line id="w-s" class="w-s" x1="50" y1="60" x2="50" y2="16"/>
+          <circle class="w-cap" cx="50" cy="50" r="2.4"/><circle class="w-cap2" cx="50" cy="50" r="1"/>
+        </svg>
+      </div>
+      <span class="clock-digi"><span class="lp"></span><b id="clock">—:—:—</b> CST · <span id="d-date">—</span></span>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button class="chip" data-theme="bold">Bold</button>
+      <button class="chip" data-theme="editorial">Print</button>
+      <button class="chip" data-theme="terminal">Term</button>
+      <button class="chip" data-theme="dufa" aria-pressed="true">Dufa</button>
+    </div>
+  </div>
+</header>
+
+<main class="deck">
+  <section class="engines" id="engines"><!-- injected --></section>
+  <section class="threads">
+    <div class="hd"><span class="n">02</span> Active Threads <span class="ln"></span><span class="live" id="thr-live">—</span></div>
+    <div class="tlist" id="threads"><!-- injected --></div>
+    <div class="tfoot" id="tfoot"><span>—</span><span>tap a thread ↗</span></div>
+  </section>
+</main>
+
+<footer class="tape">
+  <div><div class="k">All-time sessions</div><div class="v" id="s-sessions">—</div></div>
+  <div><div class="k">All-time messages</div><div class="v" id="s-messages">—</div></div>
+  <div><div class="k">Lifetime tokens</div><div class="v" id="s-tokens">—</div></div>
+  <div><div class="k">Cache reads</div><div class="v" id="s-cache">—</div></div>
+  <div class="sync"><span class="lp"></span>Live · synced <b id="synced">—</b> · 15s</div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-x" data-close aria-label="Close">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- NOVA floating assistant window -->
+<aside class="novawin" id="novawin" hidden aria-label="NOVA conversation">
+  <header class="nw-head" id="nw-drag">
+    <span class="nw-mini"><i></i><i></i></span>
+    <span class="nw-id"><b>NOVA</b><span class="nw-state" id="nw-state">ready</span></span>
+    <span class="nw-eng" id="nw-eng" title="switch engine">CLAUDE</span>
+    <button class="nw-x" id="nw-close" aria-label="Close">✕</button>
+  </header>
+  <div class="nw-stream" id="nw-stream"></div>
+  <div class="nw-input">
+    <button class="nw-mic" id="nw-mic" title="Hold to speak" aria-label="Voice">
+      <svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <input class="nw-text" id="nw-text" placeholder="Ask NOVA, or hold the mic…" autocomplete="off" />
+    <button class="nw-send" id="nw-send" aria-label="Send">↑</button>
+  </div>
+</aside>
+
+<script>
+const fmt = n => n==null ? "—" :
+  n>=1e9 ? (n/1e9).toFixed(1).replace(/\.0$/,"")+"B" :
+  n>=1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,"")+"M" :
+  n>=1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,"")+"K" : String(n);
+const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+const setHTML=(id,v)=>{ const e=document.getElementById(id); if(e) e.innerHTML=v; };
+const esc=(s)=>s==null?"":String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let RESETS={}, BUILD=null, AGENTS=[], LAST=null;
+
+/* ============ NOVA — the companion robot ============ */
+const NOVA = { eng: localStorage.getItem("nova-eng")||"claude", busy:false, es:null, lastSay:"" };
+const nv=(id)=>document.getElementById(id);
+function novaState(s){ // idle | listen | think | talk
+  const face=nv("nova"), win=nv("novawin");
+  ["listen","think","talk","busy"].forEach(c=>{ face.classList.remove(c); win.classList.remove(c); });
+  if(s&&s!=="idle"){ face.classList.add(s); win.classList.add(s); }
+  const label={listen:"listening…",think:"thinking…",talk:"speaking…",idle:NOVA.busy?"working…":"ready"};
+  nv("nw-state").textContent=label[s||"idle"];
+}
+function novaOpen(){ nv("novawin").hidden=false; setTimeout(()=>nv("nw-text").focus(),60);
+  if(!nv("nw-stream").children.length) novaGreet(); }
+function novaClose(){ nv("novawin").hidden=true; }
+function novaGreet(){ addMsg("nova", "Hi — I'm NOVA. Ask me to check your calendar, wrangle todos, or change any file on this Mac. I'll drive "+(NOVA.eng==="codex"?"Codex":"Claude Code")+" to do it."); }
+function addMsg(who, text){ const d=document.createElement("div"); d.className="nw-msg "+who;
+  if(who==="nova") d.innerHTML=mdRender(cleanReply(text)); else d.textContent=cleanReply(text);
+  nv("nw-stream").appendChild(d); novaScroll(); return d; }
+function cleanReply(t){ return (t||"").replace(/\n+---\s*$/,"").trim(); }
+// lightweight, safe markdown → HTML (escape first, then transform). No external deps.
+function mdRender(src){
+  let s=esc(src||"");
+  const blocks=[];
+  s=s.replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>{ blocks.push(`<pre><code>${c.replace(/\n$/,"")}</code></pre>`); return `\u0000${blocks.length-1}\u0000`; });
+  s=s.replace(/`([^`\n]+)`/g,"<code>$1</code>");
+  s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s=s.replace(/(\*\*|__)(?=\S)([\s\S]+?\S)\1/g,"<strong>$2</strong>");
+  s=s.replace(/(?<![\w*])\*(?=\S)([^*\n]+?\S)\*(?!\w)/g,"<em>$1</em>");
+  // lists + headings, line by line
+  const lines=s.split("\n"); let out=[], inUl=false, inOl=false;
+  const closeLists=()=>{ if(inUl){out.push("</ul>");inUl=false;} if(inOl){out.push("</ol>");inOl=false;} };
+  for(let ln of lines){
+    let m;
+    if((m=ln.match(/^\s*#{1,4}\s+(.*)$/))){ closeLists(); out.push(`<div class="mdh">${m[1]}</div>`); }
+    else if((m=ln.match(/^\s*[-*+]\s+(.*)$/))){ if(inOl){out.push("</ol>");inOl=false;} if(!inUl){out.push("<ul>");inUl=true;} out.push(`<li>${m[1]}</li>`); }
+    else if((m=ln.match(/^\s*\d+[.)]\s+(.*)$/))){ if(inUl){out.push("</ul>");inUl=false;} if(!inOl){out.push("<ol>");inOl=true;} out.push(`<li>${m[1]}</li>`); }
+    else if(ln.trim()===""){ closeLists(); out.push(""); }
+    else { closeLists(); out.push(ln); }
+  }
+  closeLists();
+  s=out.join("\n").replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>");
+  s=s.replace(/\u0000(\d+)\u0000/g,(m,i)=>blocks[+i]); // restore code blocks (no <br> inside)
+  s=s.replace(/<br>\s*(<(?:ul|ol|pre|div class="mdh">))/g,"$1").replace(/(<\/(?:ul|ol|pre)>|<\/div>)\s*<br>/g,"$1");
+  return s;
+}
+function novaScroll(){ const s=nv("nw-stream"); s.scrollTop=s.scrollHeight; }
+function addThinking(){ let el=nv("nw-stream").querySelector(".nw-think.live");
+  if(!el){ el=document.createElement("div"); el.className="nw-think live"; el.innerHTML=`<span class="dots"><i></i><i></i><i></i></span><span class="tx">thinking</span>`; nv("nw-stream").appendChild(el); novaScroll(); } return el; }
+// freeze the live reasoning pill: stop the animation, but KEEP the reasoning text as a static
+// thought (so you can still read what it concluded). A bare placeholder with no reasoning is dropped.
+function dropThinking(){ nv("nw-stream").querySelectorAll(".nw-think.live").forEach(el=>{
+  el.classList.remove("live");
+  const full=el.dataset.full||"", lab=el.querySelector(".tx")?.textContent||"";
+  const reason=(full||lab).trim();
+  if(reason && reason!=="thinking"){ el.classList.add("done"); el.innerHTML=`<span class="ic">◇</span><span class="tx">${esc(reason)}</span>`; }
+  else el.remove();
+}); }
+function addAct(ev){ const d=document.createElement("div"); d.className="nw-act"; d.dataset.id=ev.id||"";
+  d.innerHTML=`<span class="v">${esc(ev.verb||"use")}</span><span class="w">${esc(ev.what||ev.tool||"")}</span>`; nv("nw-stream").appendChild(d); novaScroll(); }
+function markAct(id, ok){ const a=[...nv("nw-stream").querySelectorAll(".nw-act")].reverse().find(x=>x.dataset.id===id); if(a) a.classList.add(ok?"ok":"err"); }
+
+async function novaSend(text){
+  text=(text||"").trim(); if(!text||NOVA.busy) return;
+  addMsg("you", text); nv("nw-text").value=""; NOVA.busy=true; nv("nw-send").disabled=true;
+  novaState("think"); addThinking();
+  let runId;
+  try{ const r=await fetch("/api/robot/say",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({text, engine:NOVA.eng, resume:true})}); runId=(await r.json()).runId; }
+  catch{ dropThinking(); addMsg("nova","(couldn't reach the host)"); NOVA.busy=false; nv("nw-send").disabled=false; novaState("idle"); return; }
+  if(NOVA.es) NOVA.es.close();
+  const es=new EventSource(`/api/robot/stream/${runId}`); NOVA.es=es;
+  es.addEventListener("ev",(e)=>{ const v=JSON.parse(e.data); novaEvent(v); });
+  es.addEventListener("error",()=>{}); // 'end' arrives as a normal close
+  es.addEventListener("end",()=>{ es.close(); novaFinish(); });
+  es.onerror=()=>{ /* stream closed by server after done */ if(NOVA.busy){ } };
+}
+function novaEvent(v){
+  if(v.kind==="start"){ /* session began */ }
+  else if(v.kind==="think"){ novaState("think"); const t=addThinking(); if(v.text){ t.dataset.full=v.text; t.querySelector(".tx").textContent=v.text.slice(0,80); } }
+  else if(v.kind==="act"){ dropThinking(); novaState("think"); addAct(v); }
+  else if(v.kind==="result"){ markAct(v.id, v.ok); }
+  else if(v.kind==="say"){ dropThinking(); novaState("talk"); const m=addMsg("nova", v.text); NOVA.lastSay=cleanReply(v.text); speak(NOVA.lastSay); }
+  else if(v.kind==="done"){ dropThinking(); if(v.text && cleanReply(v.text)!==NOVA.lastSay && !nv("nw-stream").querySelector(".nw-msg.nova:last-child")) addMsg("nova", v.text);
+    if(v.cost){ const c=document.createElement("div"); c.className="nw-cost"; c.textContent=`· $${(+v.cost).toFixed(3)} · ${v.durMs?Math.round(v.durMs/100)/10+"s":""} ·`; nv("nw-stream").appendChild(c); novaScroll(); } }
+}
+function novaFinish(){ NOVA.busy=false; nv("nw-send").disabled=false; dropThinking(); novaState("idle"); }
+
+/* voice — LOCAL STT: MediaRecorder → /api/robot/stt (on-device whisper.cpp). No cloud. */
+let voiceOn=false, mediaRec=null, micStream=null, recChunks=[];
+function pickMime(){ for(const m of ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus",""]){ try{ if(!m||MediaRecorder.isTypeSupported(m)) return m; }catch{} } return ""; }
+async function micStart(){
+  if(voiceOn) return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){ nv("nw-text").placeholder="mic unsupported here — type instead"; return; }
+  novaOpen();
+  try{ micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch{ nv("nw-state").textContent="mic blocked"; return; }
+  const mime=pickMime(); recChunks=[];
+  mediaRec=new MediaRecorder(micStream, mime?{mimeType:mime}:undefined);
+  mediaRec.ondataavailable=(e)=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
+  mediaRec.onstop=async()=>{
+    micStream.getTracks().forEach(t=>t.stop()); micStream=null;
+    const blob=new Blob(recChunks,{type:mediaRec.mimeType||"audio/webm"});
+    if(blob.size<1200){ if(!NOVA.busy) novaState("idle"); return; } // too short / silence
+    nv("nw-state").textContent="transcribing…";
+    try{ const r=await fetch("/api/robot/stt",{method:"POST",headers:{"content-type":blob.type},body:blob});
+      const {text}=await r.json(); const t=(text||"").trim();
+      if(t){ nv("nw-text").value=t; novaSend(t); } else { if(!NOVA.busy) novaState("idle"); nv("nw-text").placeholder="didn't catch that — try again"; }
+    }catch{ if(!NOVA.busy) novaState("idle"); }
+  };
+  voiceOn=true; nv("nw-mic").classList.add("on"); novaState("listen");
+  mediaRec.start();
+}
+function micStop(){ if(!voiceOn) return; voiceOn=false; nv("nw-mic").classList.remove("on");
+  try{ mediaRec&&mediaRec.state!=="inactive"&&mediaRec.stop(); }catch{} }
+let ttsOn=localStorage.getItem("nova-tts")!=="0";
+function speak(t){ if(!ttsOn||!window.speechSynthesis||!t) return; try{ const u=new SpeechSynthesisUtterance(t.slice(0,240)); u.rate=1.05; u.pitch=1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch{} }
+
+function countdown(iso){ if(!iso) return "—";
+  let s=Math.max(0,Math.floor((new Date(iso).getTime()-Date.now())/1000));
+  const d=Math.floor(s/86400);s-=d*86400; const h=Math.floor(s/3600);s-=h*3600; const m=Math.floor(s/60);s-=m*60;
+  const p=x=>String(x).padStart(2,"0");
+  if(d>0) return `${d}d ${p(h)}h ${p(m)}m`; if(h>0) return `${h}h ${p(m)}m ${p(s)}s`; return `${m}m ${p(s)}s`; }
+function ago(ms){ const s=Math.floor((Date.now()-ms)/1000); if(s<60) return s+"s"; const m=Math.floor(s/60); if(m<60) return m+"m"; return Math.floor(m/60)+"h"; }
+function when(iso){ if(!iso) return "—"; try{ return new Date(iso).toLocaleString("en-US",{timeZone:"Asia/Shanghai",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}); }catch{ return "—"; } }
+
+/* 270° gauge */
+function dial(pct, size, sw, avail){
+  const r=size/2 - sw - 8, C=2*Math.PI*r, sweep=0.75*C, cx=size/2, cy=size/2;
+  const off=sweep*(1-(avail?Math.min(pct,100):0)/100), warn=avail&&pct>=80;
+  return `<svg class="gsvg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle class="g-ticks" cx="${cx}" cy="${cy}" r="${r+sw/2+4}" stroke-width="4"/>
+    <g transform="rotate(135 ${cx} ${cy})">
+      <circle class="g-track" cx="${cx}" cy="${cy}" r="${r}" stroke-width="${sw}" stroke-dasharray="${sweep} ${C}"/>
+      <circle class="g-val" cx="${cx}" cy="${cy}" r="${r}" stroke="url(#grad-${(warn||pct>=1)?'a':'ink'})" stroke-width="${sw+1}"
+        stroke-dasharray="${sweep} ${C}" stroke-dashoffset="${sweep}" data-off="${off}"/>
+    </g></svg>`;
+}
+function dialBlock(cls, pct, win, avail, size, sw){
+  const warn=avail&&pct>=80;
+  return `<div class="dial ${cls}">${dial(pct,size,sw,avail)}
+    <div class="ctr"><div class="pct ${warn?'warn':''}">${avail?Math.round(pct):'—'}<span class="u">${avail?'%':''}</span></div><div class="wl">${win}</div></div></div>`;
+}
+function engine(p, def){
+  const a=p&&!p.error&&p.available!==false;
+  const prov = def.key==='claude' ? 'Anthropic · Claude Code' : `OpenAI · ${p?.model||'Codex'}`;
+  const w5=p?.fiveHourPercent??0, w7=p?.sevenDayPercent??0;
+  RESETS[def.key+'-5h']=a?p?.fiveHourReset:null; RESETS[def.key+'-7d']=a?p?.sevenDayReset:null;
+  return `<div class="engine">
+    ${dialBlock('big',w5,'5H',a,190,12)}
+    ${dialBlock('med',w7,'7D',a,128,9)}
+    <div class="eng-info">
+      <div class="nm"><h2>${def.name}</h2>${p?.plan?`<span class="plan">${p.plan}</span>`:''}</div>
+      <div class="prov">${prov}${a?'':' · no data'}</div>
+      <div class="read">
+        <span class="rk">5-hour</span><span class="rp ${a&&w5>=80?'warn':''}">${a?w5+'%':'—'}</span><span class="rr">resets <b data-reset="${def.key}-5h">${a?countdown(p.fiveHourReset):'—'}</b></span>
+        <span class="rk">weekly</span><span class="rp ${a&&w7>=80?'warn':''}">${a?w7+'%':'—'}</span><span class="rr">resets <b data-reset="${def.key}-7d">${a?countdown(p.sevenDayReset):'—'}</b></span>
+      </div>
+    </div></div>`;
+}
+function renderEngines(d){
+  document.getElementById("engines").innerHTML =
+    engine(d.claude,{key:'claude',name:'Claude'}) + engine(d.codex,{key:'codex',name:'Codex'});
+}
+
+function ring(pct, size, sw, warn){
+  const r=size/2-sw, C=2*Math.PI*r, off=C*(1-Math.min(pct,100)/100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <g transform="rotate(-90 ${size/2} ${size/2})">
+      <circle class="ring-tr" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${sw}"/>
+      <circle class="ring-v ${warn?'warn':''}" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${sw}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-roff="${off}"/>
+    </g></svg>`;
+}
+function renderThreads(a){
+  AGENTS = a.list||[];
+  setHTML("thr-live", (a.live||0)+" live");
+  document.getElementById("tfoot").innerHTML = `<span><b>${a.openClaude||0}</b> claude · <b>${a.openCodex||0}</b> codex open</span><span>${a.more?`+${a.more} more · `:''}tap a thread ↗</span>`;
+  const host=document.getElementById("threads");
+  if(!AGENTS.length){ host.innerHTML=`<div class="tlist-empty">no sessions writing<br>in the last 30 minutes</div>`; return; }
+  host.innerHTML = AGENTS.map((g,i)=>{
+    const warn=g.ctxPct>=80;
+    return `<button class="thread s-${g.status} cli-${g.cli}" data-i="${i}">
+      <div class="ring-wrap" style="width:44px;height:44px">${ring(g.ctxPct,44,3,warn)}<span class="rv">${g.ctxPct}%</span></div>
+      <div class="nm"><span class="cli">${g.cli}</span>${g.label}</div>
+      <div class="meta"><span class="badge"><span class="dot"></span>${g.status}</span><span class="ago" data-ago="${g.mtime}">${ago(g.mtime)} ago</span></div>
+      <div class="sub">${g.model} · ${fmt(g.ctx)}/${fmt(g.ctxLimit)} ctx · ${g.sub||''}</div>
+    </button>`;
+  }).join("");
+}
+
+/* ---- floating detail window ---- */
+function openModal(g){
+  if(!g) return;
+  const dt=g.detail||{}, tk=dt.tokens||{};
+  const kv = [
+    ["Model", g.model],
+    ["Context", `${g.ctxPct}% · ${fmt(g.ctx)} / ${fmt(g.ctxLimit)}`],
+    dt.branch?["Branch", dt.branch]:null,
+    dt.version?["CLI", (g.cli==='claude'?'claude-code ':'codex ')+dt.version]:["Engine", g.cli],
+    ["Started", when(dt.started)],
+    ["Last write", ago(g.mtime)+" ago"],
+    g.id?["Session", g.id.slice(0,18)+"…"]:null,
+  ].filter(Boolean);
+  const tokRows = g.cli==='claude'
+    ? [["input",tk.input],["cache read",tk.cacheRead],["cache write",tk.cacheCreate],["output",tk.output]]
+    : [["input ctx",tk.input],["session total",tk.total]];
+  const tkMax = Math.max(1,...tokRows.map(r=>r[1]||0));
+  document.getElementById("modal-body").innerHTML = `
+    <div class="m-head cli-${g.cli}"><span class="cli">${g.cli}</span><h3>${g.label}</h3><span class="st s-${g.status}">${g.status}</span></div>
+    <div class="m-path">${dt.cwd||g.sub||''}</div>
+    <div class="m-body">
+      <div class="m-ringbox">${ring(g.ctxPct,108,7,g.ctxPct>=80)}<div class="rl">context</div></div>
+      <div class="m-kv">${kv.map(([k,v])=>`<div class="k">${k}</div><div class="v">${v}</div>`).join("")}</div>
+    </div>
+    <div class="m-tok"><div class="tt">token footprint · last turn</div>
+      ${tokRows.map(([k,v])=>`<div class="trow"><span>${k}</span><span class="bar"><i style="width:${Math.round((v||0)/tkMax*100)}%"></i></span><span class="vv">${fmt(v||0)}</span></div>`).join("")}
+    </div>`;
+  const m=document.getElementById("modal"); m.hidden=false;
+  requestAnimationFrame(()=>{ document.querySelectorAll("#modal .ring-v").forEach(e=>e.style.strokeDashoffset=e.dataset.roff); });
+}
+function closeModal(){ document.getElementById("modal").hidden=true; }
+document.getElementById("threads").addEventListener("click",e=>{ const t=e.target.closest(".thread"); if(!t) return;
+  const g=AGENTS[+t.dataset.i];
+  if(g&&g.id){ // hand the dial off to the Cutaway, then walk into the engine
+    try{ sessionStorage.setItem("hud-handoff",JSON.stringify({sid:g.id,ctxPct:g.ctxPct,ctxTokens:g.ctx,limit:g.ctxLimit,t:Date.now()})); }catch{}
+    location.href="/agent/"+g.id; return;
+  }
+  openModal(g); });
+document.getElementById("modal").addEventListener("click",e=>{ if(e.target.hasAttribute("data-close")) closeModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+
+function animate(){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll(".g-val").forEach(e=>e.style.strokeDashoffset=e.dataset.off);
+    document.querySelectorAll(".tlist .ring-v").forEach(e=>e.style.strokeDashoffset=e.dataset.roff);
+  }));
+}
+async function load(){
+  let d; try{ d=await (await fetch("/api/usage",{cache:"no-store"})).json(); }catch{ return; }
+  if(BUILD&&d.build&&d.build!==BUILD){ location.reload(); return; } BUILD=d.build;
+  LAST=d;
+  renderEngines(d); renderThreads(d.agents||{}); animate();
+  const s=d.stats||{};
+  set("s-sessions", s.totalSessions ?? "—");
+  set("s-messages", s.totalMessages!=null? fmt(s.totalMessages):"—");
+  setHTML("s-tokens", s.lifetimeTokens? fmt(s.lifetimeTokens)+"<small>tok</small>":"—");
+  setHTML("s-cache", s.cacheRead? fmt(s.cacheRead)+"<small>read</small>":"—");
+  set("synced", d.fetchedAt? new Date(d.fetchedAt).toLocaleTimeString("en-US",{hour12:false,timeZone:"Asia/Shanghai"}):"—");
+}
+function buildClock(){
+  // guilloché: a fine sunray of hairlines; chapter ring marks: applied batons at hours, dots at minutes
+  const g=document.getElementById("w-guilloche"), m=document.getElementById("w-marks"); if(!m) return;
+  let gs="";
+  for(let i=0;i<120;i++){ const a=i*3*Math.PI/180; gs+=`<line x1="50" y1="50" x2="${(50+Math.sin(a)*44).toFixed(2)}" y2="${(50-Math.cos(a)*44).toFixed(2)}"/>`; }
+  g.innerHTML=gs;
+  let s="";
+  for(let i=0;i<60;i++){ const a=i*6*Math.PI/180, sn=Math.sin(a), cs=Math.cos(a), hr=i%5===0, r1=40, r2=hr?34:38, w=hr?'w-ix':'w-tk';
+    if(hr&&(i%15===0)) continue; // leave room at 12/3/6/9 for the signature/feel
+    s+=`<line class="${w}" x1="${(50+sn*r1).toFixed(2)}" y1="${(50-cs*r1).toFixed(2)}" x2="${(50+sn*r2).toFixed(2)}" y2="${(50-cs*r2).toFixed(2)}"/>`; }
+  m.innerHTML=s;
+}
+function tick(){
+  const now=new Date();
+  set("clock", now.toLocaleTimeString("en-US",{hour12:false,timeZone:"Asia/Shanghai"}));
+  set("d-date", now.toLocaleDateString("en-US",{timeZone:"Asia/Shanghai",weekday:"short",month:"short",day:"numeric"}).toUpperCase());
+  const tp=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(now);
+  const gv=t=>{ const x=tp.find(p=>p.type===t); return x?(+x.value):0; };
+  const H=gv("hour")%12, M=gv("minute"), S=gv("second");
+  const rot=(id,deg)=>{ const e=document.getElementById(id); if(e) e.setAttribute("transform",`rotate(${deg.toFixed(2)} 50 50)`); };
+  rot("w-h",(H+M/60)*30); rot("w-m",(M+S/60)*6); rot("w-s",S*6);
+  document.querySelectorAll("[data-reset]").forEach(el=>{ const i=RESETS[el.dataset.reset]; el.textContent=i?countdown(i):"—"; });
+  document.querySelectorAll("[data-ago]").forEach(el=>{ el.textContent=ago(+el.dataset.ago)+" ago"; });
+}
+/* ---- NOVA wiring ---- */
+nv("nova").addEventListener("click", novaOpen);
+nv("nw-close").addEventListener("click", novaClose);
+nv("nw-send").addEventListener("click", ()=>novaSend(nv("nw-text").value));
+nv("nw-text").addEventListener("keydown",(e)=>{ if(e.key==="Enter"){ e.preventDefault(); novaSend(nv("nw-text").value); } });
+nv("nw-mic").addEventListener("click", ()=>{ voiceOn?micStop():micStart(); });
+nv("nw-eng").addEventListener("click", ()=>{ NOVA.eng=NOVA.eng==="claude"?"codex":"claude"; localStorage.setItem("nova-eng",NOVA.eng); nv("nw-eng").textContent=NOVA.eng.toUpperCase(); });
+nv("nw-stream").addEventListener("click",(e)=>{ const t=e.target.closest(".nw-think.done"); if(t) t.classList.toggle("open"); }); // expand a frozen thought
+nv("nw-eng").textContent=NOVA.eng.toUpperCase();
+document.addEventListener("keydown",(e)=>{ if(e.key==="Escape"&&!nv("novawin").hidden) novaClose(); });
+// push-to-talk via the macOS Globe/Fn key: browsers can't see Fn directly, so a Karabiner rule
+// pings the server when Fn is HELD, and the server pushes it here over SSE.
+try{
+  const pttES=new EventSource("/api/robot/ptt-stream");
+  pttES.addEventListener("ptt",(e)=>{ const {down}=JSON.parse(e.data);
+    if(down){ if(!voiceOn){ novaOpen(); micStart(); } } else { if(voiceOn) micStop(); } });
+}catch{}
+// keyboard fallback (F8) for setups without the Karabiner bridge
+let pttDown=false;
+document.addEventListener("keydown",(e)=>{ if(e.key==="F8"&&!pttDown){ pttDown=true; e.preventDefault(); if(!voiceOn){ novaOpen(); micStart(); } } });
+document.addEventListener("keyup",(e)=>{ if(e.key==="F8"){ pttDown=false; if(voiceOn) micStop(); } });
+// drag the window by its header
+(function(){ const h=nv("nw-drag"), w=nv("novawin"); let sx,sy,ox,oy,drag=false;
+  h.addEventListener("pointerdown",(e)=>{ if(e.target.closest(".nw-x,.nw-eng")) return; drag=true; const r=w.getBoundingClientRect(); ox=r.left; oy=r.top; sx=e.clientX; sy=e.clientY; w.style.inset="auto"; w.style.margin="0"; w.style.left=ox+"px"; w.style.top=oy+"px"; h.setPointerCapture(e.pointerId); });
+  h.addEventListener("pointermove",(e)=>{ if(!drag) return; w.style.left=(ox+e.clientX-sx)+"px"; w.style.top=(oy+e.clientY-sy)+"px"; });
+  h.addEventListener("pointerup",()=>drag=false);
+})();
+document.querySelectorAll("[data-theme]").forEach(b=>b.addEventListener("click",()=>{
+  document.documentElement.setAttribute("data-theme",b.dataset.theme);
+  try{ localStorage.setItem("hud-theme",b.dataset.theme); }catch{}
+  document.querySelectorAll("[data-theme]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+}));
+// skin follows across pages (agent view writes the same key); ?theme= overrides + deep-links
+try{ const qt=new URLSearchParams(location.search).get("theme");
+  const t=qt||localStorage.getItem("hud-theme");
+  if(qt) localStorage.setItem("hud-theme",qt);
+  if(t&&t!==document.documentElement.getAttribute("data-theme")){
+    document.documentElement.setAttribute("data-theme",t);
+    document.querySelectorAll("[data-theme]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.theme===t));
+  } }catch{}
+buildClock(); load(); tick(); setInterval(load,15000); setInterval(tick,1000);
+if(location.hash==="#nova") novaOpen();
+</script>
+</body>
+</html>
